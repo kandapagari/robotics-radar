@@ -30,9 +30,25 @@ def _validate_http_url(raw: str, field_name: str) -> str:
     return cleaned
 
 
-def _is_loopback_origin(origin: str) -> bool:
-    parsed = urlparse(origin.strip())
-    return parsed.scheme in ("http", "https") and parsed.hostname in _LOOPBACK_HOSTS
+def _is_allowed_origin(origin: str, host: str | None) -> bool:
+    cleaned = origin.strip().rstrip("/")
+    parsed = urlparse(cleaned)
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        return False
+    if parsed.hostname in _LOOPBACK_HOSTS:
+        return True
+    if host and parsed.netloc.lower() == host.strip().lower():
+        return True
+    allowed_env = os.environ.get("RADAR_ALLOWED_ORIGINS", "")
+    if allowed_env:
+        allowed_origins = {
+            entry.strip().rstrip("/").lower()
+            for entry in allowed_env.split(",")
+            if entry.strip()
+        }
+        if cleaned.lower() in allowed_origins:
+            return True
+    return False
 
 
 class JobStartIn(BaseModel):
@@ -64,10 +80,10 @@ def create_app(project_root: Path | None = None) -> FastAPI:
     web_dir = cfg.root / "web"
 
     @app.middleware("http")
-    async def enforce_loopback_origin(request: Request, call_next: Any) -> Any:
+    async def enforce_same_origin(request: Request, call_next: Any) -> Any:
         if request.method in ("POST", "PUT", "PATCH", "DELETE"):
             origin = request.headers.get("origin")
-            if origin is not None and not _is_loopback_origin(origin):
+            if origin is not None and not _is_allowed_origin(origin, request.headers.get("host")):
                 return JSONResponse(
                     status_code=403,
                     content={"detail": f"Cross-origin mutation rejected for Origin: {origin}"},

@@ -292,3 +292,54 @@ def test_job_concurrency_limit_returns_409(tmp_path: Path, monkeypatch):
     client.post(f"/api/jobs/{r1.json()['id']}/cancel")
     client.post(f"/api/jobs/{r2.json()['id']}/cancel")
 
+
+def test_same_origin_lan_and_cross_origin_middleware(tmp_path: Path, monkeypatch):
+    client, _, _ = _setup_app(tmp_path, monkeypatch)
+
+    # Same-origin LAN POST is allowed
+    r_same = client.post(
+        "/api/jobs",
+        json={"action": "match"},
+        headers={
+            "Host": "192.168.1.50:8765",
+            "Origin": "http://192.168.1.50:8765",
+        },
+    )
+    assert r_same.status_code == 202
+    _poll_until_done(client, r_same.json()["id"])
+
+    # Cross-origin POST is rejected with 403
+    r_cross = client.post(
+        "/api/jobs",
+        json={"action": "match"},
+        headers={
+            "Host": "192.168.1.50:8765",
+            "Origin": "https://evil.example",
+        },
+    )
+    assert r_cross.status_code == 403
+
+    # Explicitly allowlisted origin via RADAR_ALLOWED_ORIGINS is permitted
+    monkeypatch.setenv("RADAR_ALLOWED_ORIGINS", "http://radar.lan:8765, https://proxy.internal")
+    r_env = client.post(
+        "/api/jobs",
+        json={"action": "match"},
+        headers={
+            "Host": "192.168.1.50:8765",
+            "Origin": "http://radar.lan:8765",
+        },
+    )
+    assert r_env.status_code == 202
+    _poll_until_done(client, r_env.json()["id"])
+
+    # Non-allowlisted cross-origin still rejected
+    r_cross2 = client.post(
+        "/api/jobs",
+        json={"action": "match"},
+        headers={
+            "Host": "192.168.1.50:8765",
+            "Origin": "https://evil.example",
+        },
+    )
+    assert r_cross2.status_code == 403
+
