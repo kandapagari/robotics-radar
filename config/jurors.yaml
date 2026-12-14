@@ -1,0 +1,54 @@
+# Blind Multi-Model Jury Configuration (Public Template).
+# Every enabled juror receives the EXACT same raw text independently (Stage 1)
+# and never sees any other juror's verdict.
+#
+# Tip: To keep private endpoints or custom models out of git, copy this file to
+# `config/jurors.local.yaml` (gitignored). `load_config()` automatically prefers
+# `config/jurors.local.yaml` when present.
+#
+# Uses 3 genuinely DIFFERENT model families via any OpenAI-compatible gateway
+# (e.g., OpenRouter, LiteLLM, vLLM, or provider-specific OpenAI-compatible APIs).
+
+jurors:
+  - id: juror_openai
+    display_name: "GPT-4o"
+    family: "openai-gpt"
+    provider: "openai_compatible"
+    base_url_env: "LLM_BASE_URL"
+    default_base_url: "https://openrouter.ai/api/v1"
+    api_key_env: "LLM_API_KEY"
+    model: "openai/gpt-4o"
+    temperature: 0.2
+    max_tokens: 4096
+    timeout_seconds: 180
+    enabled: true
+
+  - id: juror_anthropic
+    display_name: "Claude Sonnet"
+    family: "anthropic-claude"
+    provider: "openai_compatible"
+    base_url_env: "LLM_BASE_URL"
+    default_base_url: "https://openrouter.ai/api/v1"
+    api_key_env: "LLM_API_KEY"
+    model: "anthropic/claude-3.7-sonnet"
+    temperature: 0.2
+    max_tokens: 4096
+    timeout_seconds: 180
+    enabled: true
+
+  - id: juror_gemini
+    display_name: "Gemini 2.5 Pro"
+    family: "google-gemini"
+    provider: "openai_compatible"
+    base_url_env: "LLM_BASE_URL"
+    default_base_url: "https://openrouter.ai/api/v1"
+    api_key_env: "LLM_API_KEY"
+    model: "google/gemini-2.5-pro"
+    temperature: 0.2
+    max_tokens: 4096
+    timeout_seconds: 180
+    enabled: true
+
+# Note: External multi-model subagents can also join via
+# `radar export-cursor-batch` + `radar import-verdicts` and automatically appear
+# alongside these configured API jurors in the Disagreement Arena and Strategy views.

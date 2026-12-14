@@ -1,0 +1,58 @@
+/* Design Tokens — Synced with ui-ux-pro-max Redesign Blueprint */
+/* Obsidian Executive Dark (default) + Research Paper Light (data-theme="light") */
+
+:root {
+  --color-background: #060A14;
+  --color-sidebar: #0B1120;
+  --color-card: #111827;
+  --color-raised: #1A2337;
+  --color-input: #090E1A;
+  --color-foreground: #F1F5F9;
+  --color-secondary-foreground: #CBD5E1;
+  --color-muted-foreground: #94A3B8;
+  --color-border: #1E293B;
+  --color-border-strong: #334155;
+  --color-primary: #3B82F6;
+  --color-primary-btn: #2563EB;
+  --color-on-primary: #F8FAFC;
+  --color-warn: #F59E0B;
+  --color-bridge: #2DD4BF;
+  --color-ok: #22C55E;
+  --color-ai: #A78BFA;
+  --color-destructive: #F87171;
+  --color-ring: #60A5FA;
+
+  --font-heading: "Space Grotesk", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  --space-xs: 2px;
+  --space-sm: 4px;
+  --space-md: 8px;
+  --space-lg: 12px;
+  --space-xl: 16px;
+  --space-2xl: 24px;
+  --space-3xl: 32px;
+}
+
+:root[data-theme="light"] {
+  --color-background: #F8FAFC;
+  --color-sidebar: #F1F5F9;
+  --color-card: #FFFFFF;
+  --color-raised: #F1F5F9;
+  --color-input: #FFFFFF;
+  --color-foreground: #0F172A;
+  --color-secondary-foreground: #334155;
+  --color-muted-foreground: #475569;
+  --color-border: #E2E8F0;
+  --color-border-strong: #CBD5E1;
+  --color-primary: #1E40AF;
+  --color-primary-btn: #1E40AF;
+  --color-on-primary: #FFFFFF;
+  --color-warn: #D97706;
+  --color-bridge: #0D9488;
+  --color-ok: #15803D;
+  --color-ai: #7C3AED;
+  --color-destructive: #DC2626;
+  --color-ring: #1E40AF;
+}

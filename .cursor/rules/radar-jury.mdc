@@ -1,0 +1,71 @@
+---
+description: Blind Multi-Model Jury & XSearch workflow for Robotics Radar when running deep dives or weekly reviews inside Cursor.
+alwaysApply: false
+---
+
+# Robotics Radar — Cursor Blind Multi-Model Jury Protocol
+
+When the user asks to run a **Cursor multi-model jury** or **pull X signals** in this repository:
+
+## 1. Blind Multi-Model Subagent Jury (Anti-Sabotage / Anti-Groupthink)
+1. Export the candidate batch (if not already exported):
+   ```bash
+   uv run radar export-cursor-batch --limit 15 --out batches/cursor_batch.json
+   ```
+2. Spawn **3 independent `Task` subagents in parallel** using **genuinely DIFFERENT model families** (e.g., one GPT family model, one Gemini family model, one Claude or Grok family model).
+3. **Strict Blindness Rule**:
+   - Each subagent reads ONLY `batches/cursor_batch.json`.
+   - NEVER pass one model's verdicts into another model's prompt during Pass 1.
+   - Instruct each subagent to write a valid JSON file to `batches/verdicts_<juror_id>.json` with shape:
+     ```json
+     {
+       "juror_id": "cursor_<slug>",
+       "juror_name": "<Human Readable Name> (Cursor)",
+       "model_family": "<openai-gpt|google-gemini|anthropic-claude|xai-grok>",
+       "model_name": "<exact model slug>",
+       "origin": "cursor_subagent",
+       "verdicts": [
+         { "item_id": "...", "...all schema fields from cursor_batch.json..." }
+       ]
+     }
+     ```
+   - Remind every subagent that every `verbatim_quote` in `claims` MUST be copied **character-for-character** from the item's `title` or `abstract` because `import-verdicts` verifies every quote deterministically in Python.
+4. Import every subagent's verdict file into SQLite (which verifies quotes & recomputes disagreement scores):
+   ```bash
+   uv run radar import-verdicts batches/verdicts_<juror_id>.json
+   ```
+5. Summarize the **top disagreements** and **strongest cross-domain transfer candidates** for the user, and remind them they can inspect everything side-by-side in the local dashboard (`uv run radar serve`).
+
+## 1B. Karpathy 3-Stage LLM Council (Anonymized Peer Review + Dual-Chairman Adjudication)
+After Stage 1 blind verdicts (from configured API jurors and/or imported Cursor subagents) exist in SQLite:
+- Run the 3-stage council on the highest-disagreement papers:
+  ```bash
+  uv run radar council --top-disagreed 2 --chairmen 2
+  ```
+- Run the 3-stage council over the latest Stage 1 blind strategic briefs:
+  ```bash
+  uv run radar council-strategy --chairmen 2
+  ```
+All 3 stages (Stage 1 blind takes, Stage 2 anonymized peer critiques & self-preference leaderboard, Stage 3 dual-chairman quote/citation-verified adjudication) appear automatically in the **LLM Council** tab of the dashboard.
+
+## 2. X / Twitter Signal Ingestion via Cursor `XSearch`
+1. Use Cursor's native `XSearch` tool to search for recent high-signal robotics releases, open-weights policies, hardware demos, and cross-domain ML/physics breakthroughs.
+2. Save the structured results to `batches/x_signals.json`:
+   ```json
+   {
+     "signals": [
+       {
+         "url": "https://x.com/...",
+         "author": "@handle",
+         "title": "Concise summary headline",
+         "text": "Verbatim post/thread content",
+         "published_at": "2026-12-14T12:00:00Z",
+         "code_url": "https://github.com/..."
+       }
+     ]
+   }
+   ```
+3. Run:
+   ```bash
+   uv run radar import-x batches/x_signals.json
+   ```

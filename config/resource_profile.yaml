@@ -1,0 +1,33 @@
+# Editable Resource & Capability Profile.
+# Used by the Strategy synthesizer to rank where YOUR effort adds maximum leverage
+# rather than giving generic advice that assumes 10,000 GPUs and a 200-person lab.
+
+organization: "Robotics R&D Team"
+mission: >
+  Identify high-leverage AI and cross-domain research directions that meaningfully
+  advance practical robotics capabilities—including spotting foundational ideas from
+  outside robotics (physics, ML, vision, control, neuroscience, systems) early.
+
+team_and_constraints:
+  team_size: "Small focused R&D team (edit to match your exact team)"
+  compute_budget: "Moderate internal GPU cluster (edit with exact GPU count/budget)"
+  hardware_access: "Industrial & research robot arms, simulation clusters (edit with your exact robots/sensors)"
+  time_horizon: "3-12 months to demonstrable technical advantage"
+
+focus_areas:
+  - "VLAs, foundation policies & dexterous manipulation"
+  - "Locomotion, whole-body control & humanoids"
+  - "Simulation, world models & sim-to-real transfer"
+  - "Data pipelines, benchmarks & trustworthy real-world evals"
+  - "Hardware, tactile sensing & mechatronics"
+  - "Cross-domain primitive transfer from ML, physics, control & systems"
+
+strategic_preferences:
+  prefer:
+    - "Under-explored bottlenecks where algorithmic insight beats brute-force compute"
+    - "Cross-domain methods not yet ported to robotics with clear structural fit"
+    - "Reproducible breakthroughs with open code/weights or clear real-world eval gains"
+    - "High-leverage infra, data, or evaluation bottlenecks blocking the entire field"
+  avoid:
+    - "Incremental 1-2% benchmark tweaks requiring massive proprietary data moats"
+    - "Hype demos without reproducible evaluation or clear physical-world generalization"

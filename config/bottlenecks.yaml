@@ -1,0 +1,247 @@
+# Living registry of fundamental Robotics Structural Bottlenecks.
+# Cross-domain papers (Track B) are matched against `cross_domain_primitives`
+# so ideas from physics, math, control, vision, ML, or neuroscience are surfaced
+# EVEN IF they never mention the word "robot".
+
+bottlenecks:
+  - id: multimodal_action_gen
+    name: "Multimodal Continuous Action & Trajectory Generation"
+    category: "vla_manipulation"
+    description: "Generating smooth, high-frequency, multi-modal continuous motor trajectories without mode collapse."
+    why_it_matters: "Core policy representation bottleneck (the same primitive where physics diffusion & flow matching unlocked robotics)."
+    robotics_terms:
+      - vision-language-action
+      - vla
+      - diffusion policy
+      - action chunking
+      - action tokenization
+      - visuomotor policy
+      - manipulation policy
+      - trajectory generation
+      - imitation learning
+      - bimanual manipulation
+      - dexterous manipulation
+    cross_domain_primitives:
+      - flow matching
+      - rectified flow
+      - score matching
+      - stochastic differential equation
+      - fokker-planck
+      - optimal transport
+      - wasserstein
+      - schrodinger bridge
+      - energy-based model
+      - consistency model
+      - conditional distribution
+      - diffusion bridge
+      - continuous normalizing flow
+      - manifold sampling
+
+  - id: contact_rich_deformable_physics
+    name: "Contact-Rich, Non-Rigid & Differentiable Physics"
+    category: "sim_world_models"
+    description: "Fast, accurate simulation and control through discontinuous contact, friction, fluids, cloth, and soft bodies."
+    why_it_matters: "Bridging sim-to-real for assembly, cable routing, dexterous in-hand manipulation, and industrial tasks."
+    robotics_terms:
+      - contact-rich
+      - compliant control
+      - force control
+      - deformable object
+      - sim-to-real
+      - real-to-sim
+      - domain randomization
+      - tactile manipulation
+      - impedance control
+      - grasp stability
+    cross_domain_primitives:
+      - complementarity problem
+      - differentiable physics
+      - material point method
+      - smoothed particle hydrodynamics
+      - finite element
+      - neural operator
+      - physics-informed
+      - continuum mechanics
+      - collision detection
+      - nonsmooth optimization
+      - variational integrator
+      - symplectic
+      - friction cone
+      - elastodynamics
+
+  - id: world_models_4d_dynamics
+    name: "Predictive World Models & 3D/4D Scene Dynamics"
+    category: "sim_world_models"
+    description: "Learning physically grounded 3D/4D representations that predict how scenes evolve under interventions."
+    why_it_matters: "Enables planning, counterfactual imagination, and scalable synthetic training without real-world rollouts."
+    robotics_terms:
+      - world model
+      - video policy
+      - embodied planning
+      - 3d scene graph
+      - neural radiance
+      - affordance prediction
+      - physical reasoning
+    cross_domain_primitives:
+      - world model
+      - joint embedding predictive
+      - gaussian splatting
+      - 4d reconstruction
+      - video generation
+      - latent dynamics
+      - causal intervention
+      - intuitive physics
+      - point tracking
+      - neural field
+      - spatiotemporal transformer
+      - state-space model
+      - counterfactual prediction
+      - optical flow
+      - scene flow
+
+  - id: realtime_edge_inference
+    name: "Real-Time Low-Latency Control & Edge Foundation Models"
+    category: "vla_manipulation"
+    description: "Running large multimodal reasoning + high-frequency closed-loop motor control (50-1000Hz) within tight compute/latency budgets."
+    why_it_matters: "Large VLAs are too slow for reactive dynamic tasks; systems/architecture breakthroughs transfer directly."
+    robotics_terms:
+      - vision-language-action
+      - real-time control
+      - closed-loop control
+      - onboard inference
+      - hierarchical policy
+      - control frequency
+      - whole-body control
+    cross_domain_primitives:
+      - speculative decoding
+      - linear attention
+      - state space model
+      - mamba
+      - xlstm
+      - quantization
+      - mixture of experts
+      - early exit
+      - adaptive computation
+      - token pruning
+      - kv cache compression
+      - distillation
+      - test-time compute
+      - test-time adaptation
+      - test-time training
+      - test-time scaling
+      - kernel fusion
+      - streaming inference
+
+  - id: long_horizon_recovery_credit
+    name: "Long-Horizon Planning, Credit Assignment & Failure Recovery"
+    category: "vla_manipulation"
+    description: "Detecting execution failures, reasoning over minutes-long tasks, and learning from sparse outcomes."
+    why_it_matters: "Demo policies succeed at 70-85%; production robotics requires 99.9% reliability with autonomous recovery."
+    robotics_terms:
+      - long-horizon
+      - failure recovery
+      - task and motion planning
+      - error detection
+      - intervention
+      - online rl
+      - real-world reinforcement learning
+      - skill chaining
+    cross_domain_primitives:
+      - temporal credit assignment
+      - hierarchical reinforcement learning
+      - active inference
+      - out-of-distribution detection
+      - conformal prediction
+      - uncertainty quantification
+      - process reward model
+      - monte carlo tree search
+      - verifier
+      - self-correction
+      - meta-reinforcement learning
+      - curiosity-driven
+      - world-model planning
+
+  - id: tactile_multimodal_sensing
+    name: "Tactile, Proprioceptive & Sparse Multimodal Sensor Fusion"
+    category: "hardware_sensing"
+    description: "Fusing vision, touch, audio, force/torque, and proprioception under occlusion and sensor noise."
+    why_it_matters: "Vision alone fails during occlusion and tight tolerances; cross-domain signal processing and neuro ideas apply directly."
+    robotics_terms:
+      - tactile
+      - tactile sensing
+      - visuotactile
+      - force-torque
+      - proprioception
+      - robotic hand
+      - soft sensor
+      - event camera
+      - acoustic sensing
+    cross_domain_primitives:
+      - cross-modal alignment
+      - sensor fusion
+      - neuromorphic
+      - spiking neural network
+      - kalman filter
+      - factor graph
+      - state estimation
+      - event-based vision
+      - compressed sensing
+      - somatosensory
+      - active perception
+      - bayesian filtering
+
+  - id: locomotion_whole_body_agility
+    name: "Dynamic Locomotion, Whole-Body Control & Humanoid Agility"
+    category: "locomotion_humanoids"
+    description: "Coordinating legs, torso, and arms under disturbances, payload changes, and unstructured terrain."
+    why_it_matters: "Unifying high-rate stability guarantees with learned versatile behaviors."
+    robotics_terms:
+      - humanoid
+      - legged locomotion
+      - whole-body control
+      - loco-manipulation
+      - quadruped
+      - bipedal
+      - motion retargeting
+      - sim-to-real locomotion
+    cross_domain_primitives:
+      - model predictive control
+      - control barrier function
+      - lyapunov stability
+      - differential dynamic programming
+      - trajectory optimization
+      - biomechanics
+      - central pattern generator
+      - optimal control
+      - nonlinear control
+      - safety filter
+      - reachability analysis
+      - motor primitives
+
+  - id: data_scaling_evals_embodiment
+    name: "Cross-Embodiment Data Scaling, Synthetic Data & Trustworthy Evals"
+    category: "data_evals_infra"
+    description: "Scaling robot training data without linear human teleop cost, transferring across robot morphologies, and measuring real progress."
+    why_it_matters: "Data bottlenecks and broken evals waste massive compute and hide what actually generalizes."
+    robotics_terms:
+      - cross-embodiment
+      - teleoperation
+      - robot benchmark
+      - embodiment transfer
+      - human video to robot
+      - real-world evaluation
+      - robot dataset
+      - scaling law
+    cross_domain_primitives:
+      - synthetic data
+      - data curation
+      - active learning
+      - curriculum learning
+      - domain adaptation
+      - self-supervised pretraining
+      - scaling laws
+      - benchmark contamination
+      - statistical power
+      - representation alignment
+      - transfer learning
+      - inverse reinforcement learning

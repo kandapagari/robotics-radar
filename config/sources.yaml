@@ -1,0 +1,133 @@
+# Deterministic research sources — zero LLMs in collection.
+# Track A: robotics-direct sources.
+# Track B: adjacent / cross-domain sources where foundational primitives often originate
+#          (e.g., diffusion from physics -> images -> robot action generation).
+
+arxiv:
+  enabled: true
+  max_results_per_category: 30
+  tracks:
+    direct:
+      categories:
+        - cs.RO
+    cross_domain:
+      categories:
+        - cs.LG
+        - cs.CV
+        - cs.AI
+        - eess.SY
+        - math.OC
+        - q-bio.NC
+        - physics.comp-ph
+        - cond-mat.dis-nn
+        - stat.ML
+
+huggingface_daily:
+  enabled: true
+  max_results: 40
+
+conferences:
+  enabled: true
+  max_results_per_venue: 20
+  venues:
+    # Track A: Robotics-direct flagship conferences (newest proceedings)
+    - openalex_source_id: "S4306506823"
+      track: direct
+      label: "CoRL"
+      from_publication_date: "2024-01-01"
+      sort: "publication_date:desc"
+    - openalex_source_id: "S4210217939"
+      track: direct
+      label: "ICRA"
+      from_publication_date: "2025-01-01"
+      sort: "publication_date:desc"
+    - openalex_source_id: "S4306420803"
+      track: direct
+      label: "RSS"
+      from_publication_date: "2025-01-01"
+      sort: "publication_date:desc"
+    - openalex_source_id: "S4393918188"
+      track: direct
+      label: "IROS"
+      from_publication_date: "2025-01-01"
+      sort: "publication_date:desc"
+    # Track B: Cross-domain flagship ML/CV conferences (landmark 2025-2026 work by citations)
+    - openalex_source_id: "S4306419637"
+      track: cross_domain
+      label: "ICLR"
+      from_publication_date: "2025-01-01"
+      sort: "cited_by_count:desc"
+    - openalex_source_id: "S4363606243"
+      track: cross_domain
+      label: "NeurIPS"
+      from_publication_date: "2025-01-01"
+      sort: "cited_by_count:desc"
+    - openalex_source_id: "S4210176548"
+      track: cross_domain
+      label: "CVPR"
+      from_publication_date: "2025-01-01"
+      sort: "cited_by_count:desc"
+    - openalex_source_id: "S4306419644"
+      track: cross_domain
+      label: "ICML"
+      from_publication_date: "2025-01-01"
+      sort: "cited_by_count:desc"
+
+github_labs:
+  enabled: true
+  # Kept to 5 high-signal queries so unauthenticated GitHub Search (10 req/min) stays well below rate limits
+  github_queries:
+    - query: '"embodied ai" OR "robot manipulation" OR "sim-to-real" OR "lerobot" stars:>50 pushed:>=2026-01-01'
+      track: direct
+      max_results: 20
+    - query: 'vla OR "vision-language-action" OR "robot learning" OR "dexterous" stars:>50 pushed:>=2026-01-01'
+      track: direct
+      max_results: 20
+    - query: '"humanoid robot" OR "whole-body control" OR "tactile sensing" OR "visuotactile" stars:>30 pushed:>=2026-01-01'
+      track: direct
+      max_results: 20
+    - query: '"world model" OR "differentiable physics" OR "robot simulation" stars:>80 pushed:>=2026-01-01'
+      track: cross_domain
+      max_results: 20
+    - query: '"flow matching" OR "rectified flow" OR "diffusion policy" stars:>80 pushed:>=2026-01-01'
+      track: cross_domain
+      max_results: 20
+  rss_feeds:
+    # Track A: Robotics labs & dedicated robotics engineering feeds
+    - name: "BAIR Blog (UC Berkeley)"
+      url: "https://bair.berkeley.edu/blog/feed.xml"
+      track: direct
+    - name: "Toyota Research Institute (TRI)"
+      url: "https://www.tri.global/rss.xml"
+      track: direct
+    - name: "IEEE Spectrum Robotics"
+      url: "https://spectrum.ieee.org/feeds/topic/robotics.rss"
+      track: direct
+    - name: "RoboHub"
+      url: "https://robohub.org/feed/"
+      track: direct
+    - name: "The Robot Report"
+      url: "https://www.therobotreport.com/feed/"
+      track: direct
+    # Track B: Frontier AI & systems research labs
+    - name: "Google DeepMind Blog"
+      url: "https://deepmind.google/blog/rss.xml"
+      track: cross_domain
+    - name: "Google Research Blog"
+      url: "https://research.google/blog/rss/"
+      track: cross_domain
+    - name: "OpenAI News"
+      url: "https://openai.com/news/rss.xml"
+      track: cross_domain
+    - name: "NVIDIA Technical Blog"
+      url: "https://developer.nvidia.com/blog/feed/"
+      track: cross_domain
+    - name: "Hugging Face Blog"
+      url: "https://huggingface.co/blog/feed.xml"
+      track: cross_domain
+    - name: "Apple Machine Learning Research"
+      url: "https://machinelearning.apple.com/rss.xml"
+      track: cross_domain
+    - name: "Microsoft Research Blog"
+      url: "https://www.microsoft.com/en-us/research/feed/"
+      track: cross_domain

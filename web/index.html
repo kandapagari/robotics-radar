@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Robotics Radar — Multi-Model Research Intelligence</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("radar-theme");
+        if (saved === "light" || saved === "dark") {
+          document.documentElement.dataset.theme = saved;
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <div class="app-shell">
+    <!-- LEFT SIDEBAR NAVIGATION (App Shell Pattern) -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <circle cx="12" cy="12" r="4"></circle>
+            <line x1="12" y1="12" x2="18.5" y2="5.5"></line>
+          </svg>
+        </span>
+        <div class="brand-copy">
+          <div class="brand-title">Robotics Radar</div>
+          <div class="brand-sub">Research Intelligence</div>
+        </div>
+      </div>
+
+      <div class="sidebar-nav-group">
+        <div class="sidebar-section-label">Intelligence Views</div>
+        <nav class="nav-list" id="nav-tabs" aria-label="Dashboard views">
+          <button type="button" class="nav-item active" data-view="radar" aria-current="page">
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+            <span>Daily Radar</span>
+            <kbd class="kbd">1</kbd>
+          </button>
+          <button type="button" class="nav-item" data-view="disagreement">
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5"/></svg>
+            <span>Disagreement Arena</span>
+            <kbd class="kbd">2</kbd>
+          </button>
+          <button type="button" class="nav-item" data-view="council">
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3"/><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9.5 9.5 7.5 14.5M14.5 9.5l2 5M9 17h6"/></svg>
+            <span>LLM Council</span>
+            <kbd class="kbd">3</kbd>
+          </button>
+          <button type="button" class="nav-item" data-view="bridges">
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17h16M6 17v-5a6 6 0 0 1 12 0v5M12 6v11"/></svg>
+            <span>Cross-Domain Bridges</span>
+            <kbd class="kbd">4</kbd>
+          </button>
+          <button type="button" class="nav-item" data-view="trends">
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 7-8M16 7h4v4"/></svg>
+            <span>Trends &amp; Recall Audit</span>
+            <kbd class="kbd">5</kbd>
+          </button>
+          <button type="button" class="nav-item" data-view="strategy">
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>
+            <span>Resource Strategy</span>
+            <kbd class="kbd">6</kbd>
+          </button>
+          <button type="button" class="nav-item" data-view="guide">
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></svg>
+            <span>Getting Started</span>
+            <kbd class="kbd">7</kbd>
+          </button>
+        </nav>
+      </div>
+
+      <!-- AI TRUST DISCLOSURE & ACTIVE JURORS PANEL -->
+      <div class="sidebar-footer">
+        <div class="sidebar-card">
+          <div class="sidebar-card-head">
+            <div class="sidebar-section-label">Active Blind Jurors</div>
+            <span id="sidebar-juror-count" class="badge mono">—</span>
+          </div>
+          <div id="sidebar-jurors" class="juror-roster">
+            <span class="muted">Loading jurors…</span>
+          </div>
+          <button type="button" class="btn-secondary sidebar-action-btn" id="btn-check-models">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            Check Juror Models
+          </button>
+        </div>
+        <div class="provenance-note">
+          <span class="dot-det" aria-hidden="true"></span>
+          <span>Deterministic ingestion &amp; primitive matching (no LLM in recall).</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn mobile-menu-btn" id="menu-toggle" aria-label="Toggle navigation sidebar" aria-expanded="false">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+          </button>
+          <div class="topbar-heading-group">
+            <h1 id="view-heading" class="page-title">Daily Radar</h1>
+            <p id="view-sub" class="page-sub">Two-track ingestion with deterministic primitive matching and quote-verified blind verdicts.</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span class="disclosure-pill" title="Raw metadata &amp; matching are deterministic; LLM judgments are labeled by model family and quote-verified">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+            Provenance-Verified
+          </span>
+          <button type="button" class="btn-primary" id="topbar-ingest-match-btn">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+            Ingest &amp; Match
+          </button>
+          <button type="button" class="btn-secondary" id="jobs-toggle-btn" aria-expanded="false" aria-controls="jobs-drawer">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><polyline points="7 9 10 12 7 15"/><line x1="12" y1="15" x2="17" y2="15"/></svg>
+            <span>Jobs</span>
+            <span id="jobs-count-badge" class="jobs-count-pill mono">0</span>
+          </button>
+          <button type="button" class="btn-secondary" id="refresh-btn">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+            <span class="btn-label-hide-xs">Refresh</span>
+          </button>
+          <button type="button" class="icon-btn" id="theme-toggle-btn" aria-label="Switch to light mode" aria-pressed="false" title="Toggle light / dark theme">
+            <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- KPI / STATUS STRIP -->
+      <section class="stats-strip" id="stats-strip" aria-label="Research corpus metrics"></section>
+
+      <!-- LIVE JOB MONITOR DRAWER (COLLAPSIBLE, AUTO-OPENS ON RUN) -->
+      <section id="jobs-drawer" class="jobs-drawer" aria-label="Command runner and live jobs" hidden>
+        <div class="jobs-drawer-head">
+          <div class="jobs-drawer-title">
+            <span class="status-dot-live" id="jobs-live-dot" aria-hidden="true"></span>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><polyline points="7 9 10 12 7 15"/><line x1="12" y1="15" x2="17" y2="15"/></svg>
+            <h2>Live Job Monitor</h2>
+            <span id="jobs-summary-pill" class="badge det">Idle</span>
+          </div>
+          <button type="button" class="btn-secondary btn-compact" id="jobs-close-btn">Hide</button>
+        </div>
+        <div id="jobs-error-banner" class="jobs-error-banner" role="alert" hidden></div>
+        <div id="jobs-list" class="jobs-list"></div>
+      </section>
+
+      <!-- LIVE ANNOUNCEMENTS FOR ACCESSIBILITY -->
+      <div id="live-status" class="sr-only" aria-live="polite"></div>
+
+      <main id="main-content" class="main-content" tabindex="-1">
+        <!-- 1. DAILY RADAR -->
+        <section id="view-radar" class="view active" aria-labelledby="view-heading">
+          <div class="action-strip" role="toolbar" aria-label="Daily Radar commands">
+            <span class="action-strip-label">Command Dock</span>
+            <button type="button" class="btn-primary btn-compact" data-run-action="daily">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+              Run Daily Briefing
+            </button>
+            <button type="button" class="btn-secondary btn-compact" data-run-action="ingest_and_match">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+              Ingest &amp; Match
+            </button>
+            <button type="button" class="btn-secondary btn-compact" data-run-action="match">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M4 17h16M6 17v-5a6 6 0 0 1 12 0v5"/></svg>
+              Run Match
+            </button>
+            <span class="action-divider" aria-hidden="true"></span>
+            <div class="action-control">
+              <label for="radar-jury-limit">Jury limit</label>
+              <select id="radar-jury-limit" class="select-compact">
+                <option value="3">3</option>
+                <option value="6" selected>6</option>
+                <option value="12">12</option>
+                <option value="20">20</option>
+              </select>
+              <button type="button" class="btn-accent-tonal btn-compact" id="btn-run-jury">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5"/></svg>
+                Run Blind Jury
+              </button>
+            </div>
+            <span class="action-divider" aria-hidden="true"></span>
+            <button type="button" class="btn-secondary btn-compact" data-run-action="export_cursor_batch">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export Cursor Batch
+            </button>
+          </div>
+
+          <form class="filter-bar" id="radar-filters" onsubmit="return false;">
+            <div class="field field-search">
+              <label for="search-input">Search corpus</label>
+              <div class="search-input-wrap">
+                <svg class="search-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="search" id="search-input" placeholder="Title, abstract, primitive (e.g. optimal transport)…" autocomplete="off" />
+                <kbd class="kbd search-kbd" aria-hidden="true">/</kbd>
+              </div>
+            </div>
+            <div class="field">
+              <label for="filter-track">Track</label>
+              <select id="filter-track">
+                <option value="">All tracks</option>
+                <option value="direct">Track A: Robotics-Direct</option>
+                <option value="cross_domain">Track B: Cross-Domain Frontier</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="filter-source">Source</label>
+              <select id="filter-source">
+                <option value="">All sources</option>
+                <option value="arxiv">arXiv RSS</option>
+                <option value="hf_daily">HuggingFace Daily</option>
+                <option value="conferences">Conferences (CoRL/ICRA/RSS/IROS + ICLR/NeurIPS/CVPR/ICML)</option>
+                <option value="github">GitHub</option>
+                <option value="rss">Lab Blogs (RSS)</option>
+                <option value="x">X / Twitter</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="filter-bottleneck">Bottleneck</label>
+              <select id="filter-bottleneck">
+                <option value="">All bottlenecks</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="sort-by">Sort order</label>
+              <select id="sort-by">
+                <option value="score">Composite Signal</option>
+                <option value="disagreement">Model Disagreement</option>
+                <option value="match">Deterministic Primitive Match</option>
+                <option value="recent">Most Recent</option>
+              </select>
+            </div>
+            <div class="filter-toggles">
+              <label class="toggle-chip">
+                <input type="checkbox" id="only-bridges" />
+                <span>Bridges only</span>
+              </label>
+              <label class="toggle-chip">
+                <input type="checkbox" id="only-evaluated" />
+                <span>Jury evaluated</span>
+              </label>
+            </div>
+          </form>
+
+          <div class="list-meta-bar">
+            <div class="list-meta-left">
+              <span id="radar-count" class="muted mono">Loading artifacts…</span>
+              <button type="button" id="clear-filters-btn" class="btn-ghost btn-compact" hidden>Clear filters</button>
+            </div>
+            <span class="muted">Click any item to inspect verbatim abstract &amp; quote-highlighted juror verdicts</span>
+          </div>
+
+          <div id="radar-list" class="card-list"></div>
+        </section>
+
+        <!-- 2. DISAGREEMENT ARENA -->
+        <section id="view-disagreement" class="view" aria-label="Disagreement Arena">
+          <div class="caveat-banner" role="note">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <div>
+              <strong>Verification Caveat:</strong> Stage 1 jurors evaluate abstracts blindly without seeing peer scores. High spread signals either genuine ambiguity or single-model bias—inspect verbatim quotes and full PDFs before committing effort.
+            </div>
+          </div>
+          <div class="tuner-row" id="disagreement-tuners"></div>
+          <div id="disagreement-list" class="arena-list"></div>
+        </section>
+
+        <!-- 3. LLM COUNCIL (KARPATHY 3-STAGE PROTOCOL) -->
+        <section id="view-council" class="view" aria-label="LLM Council">
+          <div class="caveat-banner" role="note">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <div>
+              <strong>Anti-Sabotage Protocol:</strong> Stage 1 runs blind. Stage 2 shuffles &amp; anonymizes responses (<code>Response A/B/C</code>) and tracks each model's <em>Self-Rank-#1 Rate</em>. Stage 3 runs dual distinct-family Chairmen with deterministic quote/citation checks.
+            </div>
+          </div>
+          <div class="action-strip" role="toolbar" aria-label="LLM Council commands">
+            <span class="action-strip-label">Run Council</span>
+            <div class="action-control">
+              <label for="council-chairmen">Chairmen</label>
+              <select id="council-chairmen" class="select-compact">
+                <option value="1">1</option>
+                <option value="2" selected>2</option>
+              </select>
+            </div>
+            <button type="button" class="btn-accent-tonal btn-compact" id="btn-run-council-top">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="7" r="3"/><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9.5 9.5 7.5 14.5M14.5 9.5l2 5M9 17h6"/></svg>
+              Run Paper Council (Top Disagreed)
+            </button>
+            <button type="button" class="btn-secondary btn-compact" id="btn-run-council-strategy">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>
+              Run Strategy Council
+            </button>
+          </div>
+          <div class="panel mb-4">
+            <div class="panel-head">
+              <h2>Council Trust &amp; Peer-Review Leaderboard</h2>
+              <span class="badge det">Deterministic Aggregation</span>
+            </div>
+            <div id="council-leaderboard"></div>
+          </div>
+          <div id="council-sessions" class="arena-list"></div>
+        </section>
+
+        <!-- 4. CROSS-DOMAIN BRIDGES -->
+        <section id="view-bridges" class="view" aria-label="Cross-Domain Bridges">
+          <div class="caveat-banner info" role="note">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M4 17h16M6 17v-5a6 6 0 0 1 12 0v5M12 6v11"/></svg>
+            <div>
+              <strong>Deterministic Recall (No LLM):</strong> Track B papers from physics, math, control, ML, vision, and neuroscience are matched via structural primitives in <code>config/bottlenecks.yaml</code>—catching transferable ideas even when they never mention "robot".
+            </div>
+          </div>
+          <div id="bridges-grid" class="bridges-grid"></div>
+        </section>
+
+        <!-- 5. TRENDS & RECALL AUDIT -->
+        <section id="view-trends" class="view" aria-label="Trends and Recall Audit">
+          <div class="two-col">
+            <div class="panel">
+              <div class="panel-head">
+                <h2>Bottleneck Activity</h2>
+                <span class="badge det">Deterministic (No LLM)</span>
+              </div>
+              <div id="trend-bottlenecks"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head">
+                <h2>Daily Ingestion Volume</h2>
+                <span class="badge det">Raw Corpus Counts</span>
+              </div>
+              <div id="trend-volume"></div>
+            </div>
+          </div>
+          <div class="two-col mt-4">
+            <div class="panel">
+              <div class="panel-head">
+                <h2>Recall Audit: Low-Scored by Jury (&lt; 5.0)</h2>
+                <span class="badge warn">Omission Check</span>
+              </div>
+              <p class="muted mb-3">Spot-check items models scored low to ensure no model silently suppressed an underrated direction.</p>
+              <div id="audit-low-scored"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head">
+                <h2>Recall Audit: Unmatched by Primitives</h2>
+                <span class="badge">Expand Bottlenecks</span>
+              </div>
+              <p class="muted mb-3">Items hitting no primitive in <code>config/bottlenecks.yaml</code>—review periodically to add new cross-domain primitives.</p>
+              <div id="audit-unmatched"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. RESOURCE STRATEGY -->
+        <section id="view-strategy" class="view" aria-label="Resource Strategy">
+          <div class="caveat-banner" role="note">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <div>
+              <strong>Resource Governance:</strong> Strategic briefs are generated blindly per model family against your profile below, with every cited <code>item_id</code> verified against SQLite. Cross-check all three takes or run <code>uv run radar council-strategy</code>.
+            </div>
+          </div>
+          <div class="action-strip" role="toolbar" aria-label="Resource Strategy commands">
+            <span class="action-strip-label">Run Strategy</span>
+            <button type="button" class="btn-accent-tonal btn-compact" id="btn-run-strategy">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+              Generate Blind Briefs
+            </button>
+            <button type="button" class="btn-secondary btn-compact" id="btn-run-strategy-council">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="7" r="3"/><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9.5 9.5 7.5 14.5M14.5 9.5l2 5M9 17h6"/></svg>
+              Run Strategy Council
+            </button>
+          </div>
+          <div class="two-col">
+            <div class="panel">
+              <div class="panel-head">
+                <h2>Resource Profile (<code>config/resource_profile.yaml</code>)</h2>
+                <span class="badge">Editable</span>
+              </div>
+              <label for="profile-editor" class="sr-only">Resource profile YAML configuration</label>
+              <textarea id="profile-editor" rows="18" spellcheck="false"></textarea>
+              <div class="row-actions">
+                <button type="button" id="save-profile-btn" class="btn-accent-tonal">Save Profile</button>
+                <span id="profile-status" class="muted" role="status"></span>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head">
+                <h2>Drop In X / Twitter Signal</h2>
+                <span class="badge">Manual / Cursor XSearch</span>
+              </div>
+              <p class="muted mb-3">Ingest a single post or thread immediately (or batch-import via <code>uv run radar import-x</code>).</p>
+              <form id="x-form" class="stack-form">
+                <div class="field">
+                  <label for="x-url">Post URL</label>
+                  <input id="x-url" name="url" type="url" placeholder="https://x.com/…" required />
+                </div>
+                <div class="field">
+                  <label for="x-author">Author / Lab Handle</label>
+                  <input id="x-author" name="author" placeholder="@handle or lab name" required />
+                </div>
+                <div class="field">
+                  <label for="x-title">Short Headline (optional)</label>
+                  <input id="x-title" name="title" placeholder="Concise summary headline" />
+                </div>
+                <div class="field">
+                  <label for="x-text">Verbatim Post / Thread Text</label>
+                  <textarea id="x-text" name="text" rows="4" placeholder="Paste verbatim text for quote-anchored provenance…" required></textarea>
+                </div>
+                <div class="field">
+                  <label for="x-code">Linked Code / Paper URL (optional)</label>
+                  <input id="x-code" name="code_url" type="url" placeholder="https://github.com/…" />
+                </div>
+                <div class="row-actions">
+                  <button type="submit" id="x-submit-btn" class="btn-accent-tonal">Ingest X Signal</button>
+                  <span id="x-status" class="muted" role="status"></span>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="mt-5">
+            <div class="panel-head mb-3">
+              <h2>Blind Stage 1 Strategic Briefs (Side-by-Side by Model Family)</h2>
+              <span class="badge ai">AI-Evaluated &middot; Citation-Verified</span>
+            </div>
+            <div id="briefs-grid" class="briefs-grid"></div>
+          </div>
+        </section>
+
+        <!-- 7. GETTING STARTED & FIELD GUIDE -->
+        <section id="view-guide" class="view" aria-label="Getting Started and Field Guide">
+          <div class="caveat-banner info" role="note">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></svg>
+            <div>
+              <strong>Dashboard Field Guide:</strong> Robotics Radar runs local-first against SQLite. Every action button below triggers an allowlisted CLI command inside the <strong>Live Job Monitor</strong> (with streaming logs, <code>Stop</code>, and <code>Copy Log</code>).
+            </div>
+          </div>
+
+          <!-- QUICKSTART 3-STEP WORKFLOW -->
+          <section class="panel mb-4" aria-labelledby="guide-quickstart-title">
+            <div class="panel-head">
+              <h2 id="guide-quickstart-title">Quickstart 3-Step Workflow</h2>
+              <span class="badge det">Clickable Commands</span>
+            </div>
+            <div class="guide-steps-grid">
+              <article class="guide-step-card">
+                <div class="guide-step-head">
+                  <span class="guide-step-num">01</span>
+                  <span class="badge">Setup Check</span>
+                </div>
+                <h3 class="sub-heading">Verify Juror Models</h3>
+                <p class="muted">Confirm your OpenAI-compatible gateway and enabled jurors in <code>config/jurors.yaml</code> respond before running LLM stages.</p>
+                <div class="guide-step-footer">
+                  <button type="button" class="btn-secondary btn-compact" data-run-action="check_models">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                    1. Check Models
+                  </button>
+                  <div class="cmd-snippet guide-cmd">
+                    <code>uv run radar check-models</code>
+                    <button type="button" class="copy-btn btn-compact" data-copy="uv run radar check-models">Copy</button>
+                  </div>
+                </div>
+              </article>
+
+              <article class="guide-step-card">
+                <div class="guide-step-head">
+                  <span class="guide-step-num">02</span>
+                  <span class="badge det">Zero-LLM Recall</span>
+                </div>
+                <h3 class="sub-heading">Ingest &amp; Match Corpus</h3>
+                <p class="muted">Pull Track A (robotics) and Track B (cross-domain) sources, then run deterministic TF-IDF and primitive matching against <code>config/bottlenecks.yaml</code>.</p>
+                <div class="guide-step-footer">
+                  <button type="button" class="btn-accent-tonal btn-compact" data-run-action="ingest_and_match">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                    2. Ingest &amp; Match
+                  </button>
+                  <div class="cmd-snippet guide-cmd">
+                    <code>uv run radar ingest &amp;&amp; uv run radar match</code>
+                    <button type="button" class="copy-btn btn-compact" data-copy="uv run radar ingest && uv run radar match">Copy</button>
+                  </div>
+                </div>
+              </article>
+
+              <article class="guide-step-card">
+                <div class="guide-step-head">
+                  <span class="guide-step-num">03</span>
+                  <span class="badge ai">Full 6-Step Run</span>
+                </div>
+                <h3 class="sub-heading">Run Daily Briefing</h3>
+                <p class="muted">Execute ingest, match, blind jury, cross-domain bridge jury, 3-stage Council on new high-disagreement items, and resource strategy briefs.</p>
+                <div class="guide-step-footer">
+                  <button type="button" class="btn-primary btn-compact" data-run-action="daily">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                    3. Run Daily Briefing
+                  </button>
+                  <div class="cmd-snippet guide-cmd">
+                    <code>uv run radar daily</code>
+                    <button type="button" class="copy-btn btn-compact" data-copy="uv run radar daily">Copy</button>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <div class="guide-jump-bar" role="navigation" aria-label="Quick view jump links">
+              <span class="action-strip-label">Inspect Results</span>
+              <button type="button" class="btn-secondary btn-compact" data-jump-view="disagreement">Open Disagreement Arena &rarr;</button>
+              <button type="button" class="btn-secondary btn-compact" data-jump-view="council">Open LLM Council &rarr;</button>
+              <button type="button" class="btn-secondary btn-compact" data-jump-view="bridges">Explore Cross-Domain Bridges &rarr;</button>
+              <button type="button" class="btn-secondary btn-compact" data-jump-view="strategy">Edit Resource Profile &rarr;</button>
+            </div>
+          </section>
+
+          <!-- HOW TO READ EACH VIEW (6-VIEW BENTO GRID) -->
+          <section class="panel mb-4" aria-labelledby="guide-views-title">
+            <div class="panel-head">
+              <h2 id="guide-views-title">How to Read Each View &amp; Key Signals</h2>
+              <span class="badge">6 Intelligence Views</span>
+            </div>
+            <div class="guide-bento-grid">
+              <article class="guide-view-card">
+                <div class="guide-view-head">
+                  <div class="guide-view-title-group">
+                    <span class="guide-key-tag">1</span>
+                    <h3 class="sub-heading">Daily Radar</h3>
+                  </div>
+                  <span class="badge ok">Quote Verification 100%</span>
+                </div>
+                <p class="muted">Filter Track A &amp; Track B artifacts by source, bottleneck, or interactive KPI cards. Click any card to inspect the verbatim stored abstract with verified juror quotes highlighted inline.</p>
+                <div class="guide-view-foot">
+                  <button type="button" class="btn-ghost btn-compact" data-jump-view="radar">Open Daily Radar &rarr;</button>
+                </div>
+              </article>
+
+              <article class="guide-view-card">
+                <div class="guide-view-head">
+                  <div class="guide-view-title-group">
+                    <span class="guide-key-tag">2</span>
+                    <h3 class="sub-heading">Disagreement Arena</h3>
+                  </div>
+                  <span class="badge warn">Spread &ge; 3.0</span>
+                </div>
+                <p class="muted">Ranks items by inter-juror divergence using a 4-axis Dumbbell Matrix (Robotics, Transfer, Novelty, Action). High spread flags genuine ambiguity or single-model bias worth escalating to Council.</p>
+                <div class="guide-view-foot">
+                  <button type="button" class="btn-ghost btn-compact" data-jump-view="disagreement">Open Disagreement Arena &rarr;</button>
+                </div>
+              </article>
+
+              <article class="guide-view-card">
+                <div class="guide-view-head">
+                  <div class="guide-view-title-group">
+                    <span class="guide-key-tag">3</span>
+                    <h3 class="sub-heading">LLM Council</h3>
+                  </div>
+                  <span class="badge ai">Self-Rank-#1 Bias</span>
+                </div>
+                <p class="muted">Karpathy 3-stage protocol: Stage 1 blind takes &rarr; Stage 2 shuffled anonymized peer review (<code>Response A/B/C</code>) tracking self-preference bias &rarr; Stage 3 dual-chairman adjudication.</p>
+                <div class="guide-view-foot">
+                  <button type="button" class="btn-ghost btn-compact" data-jump-view="council">Open LLM Council &rarr;</button>
+                </div>
+              </article>
+
+              <article class="guide-view-card">
+                <div class="guide-view-head">
+                  <div class="guide-view-title-group">
+                    <span class="guide-key-tag">4</span>
+                    <h3 class="sub-heading">Cross-Domain Bridges</h3>
+                  </div>
+                  <span class="badge bridge">Primitive Bridge</span>
+                </div>
+                <p class="muted">Track B papers from physics, math, control, ML, and vision grouped by structural bottleneck. Surfaces transferable methods even when they never mention &ldquo;robot&rdquo;.</p>
+                <div class="guide-view-foot">
+                  <button type="button" class="btn-ghost btn-compact" data-jump-view="bridges">Open Cross-Domain Bridges &rarr;</button>
+                </div>
+              </article>
+
+              <article class="guide-view-card">
+                <div class="guide-view-head">
+                  <div class="guide-view-title-group">
+                    <span class="guide-key-tag">5</span>
+                    <h3 class="sub-heading">Trends &amp; Recall Audit</h3>
+                  </div>
+                  <span class="badge det">Zero-LLM Velocity</span>
+                </div>
+                <p class="muted">Tracks deterministic bottleneck volume and daily ingestion counts. Audit <strong>Low-Scored (&lt; 5.0)</strong> items for juror omissions and <strong>Unmatched</strong> items to expand primitive keywords.</p>
+                <div class="guide-view-foot">
+                  <button type="button" class="btn-ghost btn-compact" data-jump-view="trends">Open Trends &amp; Audit &rarr;</button>
+                </div>
+              </article>
+
+              <article class="guide-view-card">
+                <div class="guide-view-head">
+                  <div class="guide-view-title-group">
+                    <span class="guide-key-tag">6</span>
+                    <h3 class="sub-heading">Resource Strategy</h3>
+                  </div>
+                  <span class="badge ok">Citation-Verified</span>
+                </div>
+                <p class="muted">Edit <code>config/resource_profile.yaml</code> for your compute and robot hardware, drop in X/Twitter signals, and compare blind strategic briefs with every cited <code>item_id</code> verified in SQLite.</p>
+                <div class="guide-view-foot">
+                  <button type="button" class="btn-ghost btn-compact" data-jump-view="strategy">Open Resource Strategy &rarr;</button>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- ANTI-SABOTAGE PROTOCOL & SHORTCUTS / SCHEDULE -->
+          <div class="two-col">
+            <section class="panel" aria-labelledby="guide-protocol-title">
+              <div class="panel-head">
+                <h2 id="guide-protocol-title">Anti-Sabotage Protocol Summary</h2>
+                <span class="badge ok">Provenance-First</span>
+              </div>
+              <div class="guide-protocol-list">
+                <div class="guide-protocol-item">
+                  <span class="guide-step-num">01</span>
+                  <div>
+                    <strong>Deterministic Collection &amp; Matching</strong>
+                    <p class="muted">Sources and structural primitive matching run without any LLM, preventing silent filtering or recall censorship.</p>
+                  </div>
+                </div>
+                <div class="guide-protocol-item">
+                  <span class="guide-step-num">02</span>
+                  <div>
+                    <strong>Blind Multi-Family Stage 1 Jurors</strong>
+                    <p class="muted">Distinct model families score identical raw abstracts independently without seeing peer verdicts. External subagent batches join via <code>export-cursor-batch</code> / <code>import-verdicts</code>.</p>
+                  </div>
+                </div>
+                <div class="guide-protocol-item">
+                  <span class="guide-step-num">03</span>
+                  <div>
+                    <strong>Verbatim Quote &amp; Citation Checks</strong>
+                    <p class="muted">A deterministic verifier checks every juror quote against stored raw text and flags unverified claims. Strategic briefs validate every cited <code>item_id</code> against SQLite.</p>
+                  </div>
+                </div>
+                <div class="guide-protocol-item">
+                  <span class="guide-step-num">04</span>
+                  <div>
+                    <strong>Anonymized Peer Review &amp; Dual Chairmen</strong>
+                    <p class="muted">Stage 2 shuffles responses into <code>Response A/B/C</code> and logs each model&rsquo;s <em>Self-Rank-#1 Rate</em>. Stage 3 defaults to two distinct-family Chairmen to eliminate single-synthesizer steering.</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel" aria-labelledby="guide-shortcuts-title">
+              <div class="panel-head">
+                <h2 id="guide-shortcuts-title">Keyboard Shortcuts &amp; Morning Schedule</h2>
+                <span class="badge">Controls &amp; Automation</span>
+              </div>
+
+              <span class="section-mini-label">Keyboard Shortcuts</span>
+              <div class="guide-shortcuts-list mb-4">
+                <div class="guide-shortcut-row">
+                  <span class="guide-kbd-group"><kbd class="kbd">1</kbd> &ndash; <kbd class="kbd">7</kbd></span>
+                  <span class="text-secondary">Switch directly between all seven dashboard views</span>
+                </div>
+                <div class="guide-shortcut-row">
+                  <span class="guide-kbd-group"><kbd class="kbd">/</kbd></span>
+                  <span class="text-secondary">Jump to Daily Radar and focus corpus search</span>
+                </div>
+                <div class="guide-shortcut-row">
+                  <span class="guide-kbd-group"><kbd class="kbd">Esc</kbd></span>
+                  <span class="text-secondary">Close the item provenance &amp; verdict dialog</span>
+                </div>
+              </div>
+
+              <span class="section-mini-label">Daily Morning Automation (macOS launchd)</span>
+              <p class="muted mb-3">Run <code>uv run radar daily</code> manually anytime, or install the 07:30 daily macOS schedule (auto-renders <code>scripts/com.robotics-radar.daily.plist.template</code>):</p>
+              <div class="guide-cmd-stack">
+                <div class="cmd-snippet guide-cmd">
+                  <code>./scripts/install-daily-schedule.sh</code>
+                  <button type="button" class="copy-btn btn-compact" data-copy="./scripts/install-daily-schedule.sh">Copy</button>
+                </div>
+                <div class="cmd-snippet guide-cmd">
+                  <code>./scripts/install-daily-schedule.sh --uninstall</code>
+                  <button type="button" class="copy-btn btn-compact" data-copy="./scripts/install-daily-schedule.sh --uninstall">Copy</button>
+                </div>
+              </div>
+              <p class="muted mt-3">Tip: Use the top-right theme button to toggle between <strong>Obsidian Dark</strong> and <strong>Research Paper Light</strong>, and click <strong>Jobs</strong> to inspect or stop running commands.</p>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- NATIVE ACCESSIBLE <dialog> FOR ITEM PROVENANCE & VERDICT INSPECTION -->
+  <dialog id="detail-modal" class="detail-dialog" aria-labelledby="modal-title">
+    <div class="dialog-header">
+      <div class="dialog-title-wrap">
+        <span id="modal-id-pill" class="badge mono"></span>
+        <h2 id="modal-title"></h2>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" id="modal-run-council-btn" class="btn-primary btn-compact">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="7" r="3"/><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9.5 9.5 7.5 14.5M14.5 9.5l2 5M9 17h6"/></svg>
+          Run 3-Stage Council
+        </button>
+        <button type="button" id="modal-close-btn" class="btn-secondary btn-compact" aria-label="Close detail dialog">Close <kbd class="kbd">Esc</kbd></button>
+      </div>
+    </div>
+    <div id="modal-body" class="dialog-body"></div>
+  </dialog>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
