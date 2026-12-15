@@ -1,0 +1,39 @@
+services:
+  radar:
+    build: .
+    image: robotics-radar:local
+    container_name: robotics-radar
+    restart: unless-stopped
+    user: "${RADAR_UID:-1000}:${RADAR_GID:-1000}"
+    ports:
+      - "${RADAR_PORT:-8765}:8765"
+    env_file:
+      - .env
+    environment:
+      - TZ=${TZ:-Europe/Berlin}
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - ./data:/app/data
+      - ./batches:/app/batches
+      - ./config:/app/config
+    command: ["/app/.venv/bin/radar", "serve", "--host", "0.0.0.0", "--port", "8765"]
+
+  radar-daily:
+    image: robotics-radar:local
+    container_name: robotics-radar-daily
+    depends_on:
+      radar:
+        condition: service_healthy
+    restart: unless-stopped
+    user: "${RADAR_UID:-1000}:${RADAR_GID:-1000}"
+    env_file:
+      - .env
+    environment:
+      - TZ=${TZ:-Europe/Berlin}
+      - PYTHONUNBUFFERED=1
+      - DAILY_SCHEDULE_TIME=${DAILY_SCHEDULE_TIME:-07:30}
+    volumes:
+      - ./data:/app/data
+      - ./batches:/app/batches
+      - ./config:/app/config
+    command: ["/app/.venv/bin/python", "/app/scripts/docker-scheduler.py"]

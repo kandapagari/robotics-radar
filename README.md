@@ -94,6 +94,53 @@ uv run radar check-models
 
 ---
 
+## Docker Compose (Recommended for Network / Server Hosting)
+
+`docker-compose.yml` runs two containers from the same image (`robotics-radar:local`):
+
+- **`radar`** — FastAPI web dashboard on port `8765` (with a built-in `/api/stats` healthcheck).
+- **`radar-daily`** — lightweight daily scheduler running `radar daily` at `DAILY_SCHEDULE_TIME` (default `07:30`, `TZ=Europe/Berlin`) and teeing output to both container logs and `data/daily.log`.
+
+Secrets and runtime state are never baked into the image—`.env`, `config/*.local.yaml`, `data/`, and `batches/` are excluded via `.dockerignore` and mounted or injected at runtime.
+
+### 1. Match Host File Ownership
+
+Set `RADAR_UID` and `RADAR_GID` in `.env` (or export them) so bind-mounted `./data/radar.db`, `./batches`, and `./config/resource_profile.yaml` remain owned by your host user:
+
+```bash
+echo "RADAR_UID=$(id -u)" >> .env
+echo "RADAR_GID=$(id -g)" >> .env
+```
+
+Optional `.env` overrides: `RADAR_PORT` (default `8765`), `TZ` (default `Europe/Berlin`), `DAILY_SCHEDULE_TIME` (default `07:30`), and `RADAR_ALLOWED_ORIGINS` (comma-separated origins if placed behind a reverse proxy).
+
+### 2. Build & Run
+
+```bash
+docker compose up -d --build
+```
+
+### 3. Common Operations
+
+```bash
+# Check container health and status
+docker compose ps
+
+# Follow dashboard and scheduler logs
+docker compose logs -f
+
+# Verify LLM gateway connectivity from inside the container
+docker compose exec radar /app/.venv/bin/radar check-models
+
+# Trigger the morning pipeline on demand
+docker compose exec radar /app/.venv/bin/radar daily
+
+# Stop and remove containers (preserves ./data, ./batches, ./config)
+docker compose down
+```
+
+---
+
 ## How to Use the Dashboard
 
 The dashboard ships with seven views in the left sidebar, an interactive KPI filter strip across the top, a **Light / Dark theme toggle** (Obsidian Dark default and Research Paper Light), and a built-in **Command Dock & Live Job Monitor**.
