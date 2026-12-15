@@ -36,4 +36,6 @@ services:
       - ./data:/app/data
       - ./batches:/app/batches
       - ./config:/app/config
+    healthcheck:
+      disable: true
     command: ["/app/.venv/bin/python", "/app/scripts/docker-scheduler.py"]
